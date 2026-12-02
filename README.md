@@ -44,10 +44,15 @@ snowball-distill-skill/
 │   ├── ingest_check.py       # 语料进库校验
 │   └── install.sh            # clone 式安装/卸载
 ├── docs/
+│   ├── AUTHOR.md             # 新增作者流水线（含验收脚本）
 │   ├── DISTILL.md            # 蒸馏/再蒸馏流程 + 提示词模板
 │   ├── INGEST.md             # 语料格式与新作者进库
 │   └── INSTALL.md            # 安装与更新
-├── scripts/export_yixiu_corpus.py  # 一次性语料导出（迁移用）
+├── scripts/
+│   ├── author_lint.py        # 新增作者验收（可挂 CI）
+│   ├── scrape_xueqiu_corpus.py  # 雪球语料采集 → JSONL
+│   ├── export_corpus.py      # 多作者语料导出（--user-id 过滤）
+│   └── export_yixiu_corpus.py  # 一次性语料导出（迁移用）
 └── tests/                    # unittest 测试（python3 -m unittest discover -s tests）
 ```
 
@@ -60,6 +65,8 @@ snowball-distill-skill/
   并与作者观点分开表述
 
 ## 新增作者 / 更新语料
+
+新增作者按 `docs/AUTHOR.md` 流水线执行（含验收脚本）。
 
 1. 按 `docs/INGEST.md` 把语料（JSONL）放进 `authors/<id>/corpus/` 并过校验
 2. 按 `docs/DISTILL.md` 做初始蒸馏（或对已有作者做增量再蒸馏）
