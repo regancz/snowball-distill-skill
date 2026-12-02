@@ -116,10 +116,14 @@ def check_author(author: str, repo_root: Path | None = None) -> list:
         if meta is not None:
             problems.extend(_check_meta_fields(meta, author))
 
-        # 4. knowledge.md 存在且非空
+        # 4. knowledge.md 存在且非空（坏编码转问题，不抛异常）
         knowledge = corpus.find_repo_root() / "authors" / author / "distilled" / "knowledge.md"
-        if not knowledge.is_file() or not knowledge.read_text(encoding="utf-8").strip():
-            problems.append(f"distilled/knowledge.md 不存在或为空: {knowledge}")
+        try:
+            text = knowledge.read_text(encoding="utf-8") if knowledge.is_file() else ""
+            if not text.strip():
+                problems.append(f"distilled/knowledge.md 不存在或为空: {knowledge}")
+        except (UnicodeDecodeError, OSError):
+            problems.append(f"distilled/knowledge.md 无法按 UTF-8 读取: {knowledge}")
 
         # 5. changelog 末项 version == knowledge_version
         if meta is not None and isinstance(meta.get("changelog"), list) and meta["changelog"]:
@@ -132,18 +136,18 @@ def check_author(author: str, repo_root: Path | None = None) -> list:
                     f"{meta['knowledge_version']} != {last['version']}"
                 )
 
-        # 6. corpus_cutoff ≥ 语料最大 created_at 日期
+        # 6. corpus_cutoff ≥ 语料最大 created_at 日期（坏语料已由检查 1 报告，此处不抛异常）
         if meta is not None:
             cutoff = corpus.parse_date(meta.get("corpus_cutoff")) if isinstance(meta.get("corpus_cutoff"), str) else None
             if cutoff is not None:
                 try:
                     records = corpus.load_corpus(author)
-                except corpus.CorpusError:
+                except (corpus.CorpusError, json.JSONDecodeError, UnicodeDecodeError, OSError):
                     records = []
                 dates = [
                     corpus.parse_date(r.get("created_at", ""))
                     for r in records
-                    if r.get("created_at")
+                    if isinstance(r, dict) and r.get("created_at")
                 ]
                 dates = [d for d in dates if d is not None]
                 if dates and cutoff.date() < max(dates).date():

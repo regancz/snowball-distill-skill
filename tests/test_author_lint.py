@@ -109,6 +109,24 @@ class CheckAuthorTests(unittest.TestCase):
         problems = author_lint.check_author("demo", repo_root=self.root)
         self.assertTrue(any("corpus_cutoff" in p for p in problems), problems)
 
+    def test_malformed_corpus_reported_not_crash(self):
+        """坏 JSON 行/非对象行必须转成问题列表，而不是抛异常。"""
+        make_author(self.root)
+        adir = self.root / "authors" / "demo"
+        with (adir / "corpus" / "bad.jsonl").open("w", encoding="utf-8") as f:
+            f.write("{坏行\n")
+            f.write("[1, 2]\n")
+        problems = author_lint.check_author("demo", repo_root=self.root)  # 不应抛异常
+        self.assertTrue(problems)
+        self.assertTrue(any("bad.jsonl" in p for p in problems), problems)
+
+    def test_knowledge_bad_encoding_reported_not_crash(self):
+        make_author(self.root)
+        k = self.root / "authors" / "demo" / "distilled" / "knowledge.md"
+        k.write_bytes(b"\xff\xfe\x00bad")
+        problems = author_lint.check_author("demo", repo_root=self.root)
+        self.assertTrue(any("knowledge" in p for p in problems), problems)
+
     def test_author_field_must_match_dirname(self):
         meta = valid_meta(author="other")
         make_author(self.root, author="demo", meta=meta)
