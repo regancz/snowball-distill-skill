@@ -42,6 +42,9 @@ class SinceTests(unittest.TestCase):
             json.dumps({"corpus_cutoff": cutoff}), encoding="utf-8"
         )
 
+    def _write_meta_raw(self, raw):
+        (self.tmp / "authors" / "author_a" / "meta.json").write_text(raw, encoding="utf-8")
+
     def test_posts_since_filters_and_sorts(self):
         posts = since.posts_since("author_a", "2026-01-01")
         self.assertEqual([p["id"] for p in posts], ["c", "d"])
@@ -53,6 +56,11 @@ class SinceTests(unittest.TestCase):
         self.assertEqual([p["id"] for p in posts], ["d"])
 
     def test_since_missing_meta_exits_nonzero(self):
+        code = since.main(["since.py", "--author", "author_a"])
+        self.assertEqual(code, 2)
+
+    def test_since_wrong_type_meta_exits_nonzero(self):
+        self._write_meta_raw("[1, 2, 3]")
         code = since.main(["since.py", "--author", "author_a"])
         self.assertEqual(code, 2)
 

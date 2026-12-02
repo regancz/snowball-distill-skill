@@ -125,6 +125,19 @@ class SearchTests(TmpRootMixin, unittest.TestCase):
         self.assertEqual(stats["distilled_at"], "unknown")
         self.assertEqual(stats["knowledge_version"], "unknown")
 
+    def test_get_stats_wrong_type_meta_marks_unknown(self):
+        root = self.make_fixture_root()
+        (root / "authors" / "author_a" / "meta.json").write_text("[1,2,3]", encoding="utf-8")
+        stats = search.get_stats("author_a")
+        self.assertEqual(stats["corpus_cutoff"], "unknown")
+        self.assertEqual(stats["knowledge_version"], "unknown")
+
+    def test_search_empty_corpus_raises_corpus_error(self):
+        root = self.make_fixture_root()
+        (root / "authors" / "author_a" / "corpus" / "posts.jsonl").write_text("", encoding="utf-8")
+        with self.assertRaises(corpus.CorpusError):
+            search.search("author_a", "TapTap", 5)
+
 
 class SnippetTests(unittest.TestCase):
     def test_snippet_is_clean_and_centered(self):

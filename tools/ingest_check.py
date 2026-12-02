@@ -18,10 +18,14 @@ import corpus  # noqa: E402
 REQUIRED_FIELDS = ("id", "created_at", "text", "source")
 
 
-def check_file(path: Path) -> list:
-    """校验单个 JSONL 文件，返回问题描述列表（空 = 通过）。"""
+def check_file(path: Path, seen_ids=None) -> list:
+    """校验单个 JSONL 文件，返回问题描述列表（空 = 通过）。
+
+    seen_ids 传入共享集合可做跨文件的 id 唯一性检查；缺省时单文件自查。
+    """
     problems = []
-    seen_ids = set()
+    if seen_ids is None:
+        seen_ids = set()
     for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         line = line.strip()
         if not line:
@@ -30,6 +34,9 @@ def check_file(path: Path) -> list:
             record = json.loads(line)
         except json.JSONDecodeError as e:
             problems.append(f"line {lineno}: JSON 解析失败: {e}")
+            continue
+        if not isinstance(record, dict):
+            problems.append(f"line {lineno}: 记录应为 JSON 对象")
             continue
         missing = [f for f in REQUIRED_FIELDS if not record.get(f)]
         if missing:
@@ -45,14 +52,28 @@ def check_file(path: Path) -> list:
     return problems
 
 
+def _count_records(path: Path) -> int:
+    return sum(
+        1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    )
+
+
 def check_author(author: str) -> list:
-    """校验某作者 corpus/ 下全部 *.jsonl。"""
+    """校验某作者 corpus/ 下全部 *.jsonl（含跨文件 id 唯一性）。"""
     d = corpus.corpus_dir(author)
     if not d.is_dir():
         return [f"作者语料目录不存在: {d}"]
+    files = sorted(d.glob("*.jsonl"))
+    if not files:
+        return [f"作者语料为空: {d}"]
     problems = []
-    for f in sorted(d.glob("*.jsonl")):
-        problems.extend(f"{f.name}: {p}" for p in check_file(f))
+    seen_ids = set()
+    total = 0
+    for f in files:
+        problems.extend(f"{f.name}: {p}" for p in check_file(f, seen_ids))
+        total += _count_records(f)
+    if total == 0:
+        problems.append(f"作者语料为空: {d}")
     return problems
 
 

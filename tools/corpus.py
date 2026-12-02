@@ -60,6 +60,8 @@ def load_corpus(author: str) -> list:
             line = line.strip()
             if line:
                 posts.append(json.loads(line))
+    if not posts:
+        raise CorpusError(f"作者语料为空: {d}")
     return posts
 
 
@@ -67,8 +69,11 @@ def load_meta(author: str) -> dict:
     """读取 authors/<author>/meta.json，缺失或坏 JSON 抛 MetaError。"""
     p = find_repo_root() / "authors" / author / "meta.json"
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        data = json.loads(p.read_text(encoding="utf-8"))
     except FileNotFoundError as e:
         raise MetaError(f"meta.json 不存在: {p}") from e
     except (json.JSONDecodeError, UnicodeDecodeError) as e:
         raise MetaError(f"meta.json 损坏: {p}") from e
+    if not isinstance(data, dict):
+        raise MetaError(f"meta.json 格式错误（应为 JSON 对象）: {p}")
+    return data

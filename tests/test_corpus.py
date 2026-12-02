@@ -53,11 +53,24 @@ class CorpusTests(unittest.TestCase):
         with self.assertRaises(corpus.CorpusError):
             corpus.load_corpus("nobody")
 
+    def test_load_corpus_empty_raises(self):
+        (self.corpus_dir / "good.jsonl").unlink()
+        with self.assertRaises(corpus.CorpusError):
+            corpus.load_corpus("sample")
+        (self.corpus_dir / "empty.jsonl").write_text("", encoding="utf-8")
+        with self.assertRaises(corpus.CorpusError):
+            corpus.load_corpus("sample")
+
     def test_load_meta_missing_raises(self):
         with self.assertRaises(corpus.MetaError):
             corpus.load_meta("sample")
         (self.tmp / "authors" / "sample" / "meta.json").write_text(
             "{not json", encoding="utf-8"
+        )
+        with self.assertRaises(corpus.MetaError):
+            corpus.load_meta("sample")
+        (self.tmp / "authors" / "sample" / "meta.json").write_text(
+            "[1, 2, 3]", encoding="utf-8"
         )
         with self.assertRaises(corpus.MetaError):
             corpus.load_meta("sample")
