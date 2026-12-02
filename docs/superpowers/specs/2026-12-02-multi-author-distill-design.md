@@ -188,6 +188,8 @@ SKILL.md 的"更新知识库"指令对两种模式都指向同一动作：在 sk
 ## 10. 留给实现者（builder 自行决定）
 
 - `search.py` 移植细节（评分行为与参考实现保持一致即可）。
+  实施记录：bigram 展开修复了参考实现的 off-by-one（原 `range(len-2)` 漏掉最后一个
+  bigram），是"与参考一致"约束的唯一豁免，由实施计划的测试钉死。
 - `install.sh` 两种模式的实现细节。
 - yixiu 语料一次性导出脚本的放置（建议 `scripts/` 或 scratch，不进 tools/ 长期维护）。
 - SKILL.md 触发词与措辞的具体写法。
