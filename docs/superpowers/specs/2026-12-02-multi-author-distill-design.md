@@ -2,7 +2,7 @@
 
 日期：2026-12-02
 状态：builder check 已完成，待需求方批准
-仓库位置：`/Users/charles/Project/Android/github/snowball-distill-skill`
+仓库位置：`/Users/<you>/Project/Android/github/snowball-distill-skill`
 skill 命令名：`snowball-distill-skill`（与仓库名一致）
 
 ## 1. 意图与背景

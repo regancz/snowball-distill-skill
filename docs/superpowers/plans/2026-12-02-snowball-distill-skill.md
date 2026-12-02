@@ -8,11 +8,11 @@
 
 **Tech Stack:** Python 3 stdlib（unittest 测试）、Bash（install.sh）、Markdown（skill 与流程文档）、git。
 
-**Spec:** `/tmp/claude-1000/-Users-charles-paseo-worktrees-0bq4b2id-grumpy-rat/17275495-5895-068e-97c4-21755678051d/scratchpad/design/2026-12-02-multi-author-distill-design.md`（本计划随附执行时复制进仓库 `docs/superpowers/specs/`）
+**Spec:** `docs/superpowers/specs/2026-12-02-multi-author-distill-design.md`（本计划随附执行时复制进仓库 `docs/superpowers/specs/`）
 
 ## Global Constraints
 
-- 仓库根：`/Users/charles/Project/Android/github/snowball-distill-skill`；skill 命令名 = `snowball-distill-skill`；默认作者 = `yixiu`。
+- 仓库根：`/Users/<you>/Project/Android/github/snowball-distill-skill`；skill 命令名 = `snowball-distill-skill`；默认作者 = `yixiu`。
 - Python 仅用 stdlib；测试跑 `python3 -m unittest discover -s tests -v`；脚本输出强制 UTF-8（`sys.stdout.reconfigure(encoding='utf-8')`）。
 - **禁止硬编码绝对路径**：一切路径以脚本文件位置推导仓库根（`Path(__file__).resolve().parents[1]`）；测试可用 `SBD_REPO_ROOT` 环境变量覆盖仓库根。
 - git 身份（repo-local）：`regancz <33657086+regancz@users.noreply.github.com>`；提交消息末尾加 `Co-Authored-By: Claude Code <noreply@anthropic.com>`。
@@ -44,7 +44,7 @@
 - [ ] **Step 1: 创建仓库与目录骨架**
 
 ```bash
-mkdir -p /Users/charles/Project/Android/github/snowball-distill-skill && cd $_
+mkdir -p /Users/<you>/Project/Android/github/snowball-distill-skill && cd $_
 git init
 git config user.name regancz
 git config user.email 33657086+regancz@users.noreply.github.com
@@ -396,7 +396,7 @@ python3 tools/since.py --author yixiu --json > /tmp/sbd_new_posts.json
 ```bash
 SKILLS_DIR=$(mktemp -d)/skills ./tools/install.sh
 ls -la "$SKILLS_DIR/snowball-distill-skill"    # 期望软链指向仓库根
-SKILLS_DIR=$(mktemp -d)/skills ./tools/install.sh --clone /Users/charles/Project/Android/github/snowball-distill-skill
+SKILLS_DIR=$(mktemp -d)/skills ./tools/install.sh --clone /Users/<you>/Project/Android/github/snowball-distill-skill
 test -f "$SKILLS_DIR/snowball-distill-skill/SKILL.md" && echo OK
 ```
 

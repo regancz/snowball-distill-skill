@@ -14,7 +14,7 @@
 ## 快速开始
 
 ```bash
-git clone https://github.com/<you>/snowball-distill-skill.git
+git clone https://github.com/regancz/snowball-distill-skill.git
 cd snowball-distill-skill
 ./tools/install.sh          # 软链进 ~/.claude/skills（见 docs/INSTALL.md）
 ```
