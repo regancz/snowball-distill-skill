@@ -1,0 +1,16 @@
+{
+  "author": "slowisquick",
+  "display_name": "大道无形我有型",
+  "platform": "xueqiu",
+  "description": "价值投资与商业分析（雪球 2011-2026，段永平）",
+  "knowledge_version": "1.0.0",
+  "corpus_cutoff": "2026-12-02",
+  "distilled_at": "2026-12-02",
+  "changelog": [
+    {
+      "date": "2026-12-02",
+      "version": "1.0.0",
+      "note": "初始蒸馏：12259 条帖文（2011-03-24 至 2026-12-02），8 主题并行精读后合成"
+    }
+  ]
+}
