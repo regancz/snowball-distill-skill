@@ -1,0 +1,16 @@
+{
+  "author": "yixiu",
+  "display_name": "逸修1",
+  "platform": "xueqiu",
+  "description": "游戏行业与投资分析（雪球 2017-2026）",
+  "knowledge_version": "1.0.0",
+  "corpus_cutoff": "2026-10-09",
+  "distilled_at": "2026-12-02",
+  "changelog": [
+    {
+      "date": "2026-12-02",
+      "version": "1.0.0",
+      "note": "v1 迁移自 as167888/yixiu-analysis-skill (MIT) 蒸馏成果并按新规范整理"
+    }
+  ]
+}
